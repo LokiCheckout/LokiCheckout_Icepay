@@ -16,6 +16,20 @@
         </arguments>
     </type>
 
+    <type name="LokiCheckout\Icepay\Payment\Redirect\RedirectResolver">
+        <arguments>
+            <argument name="methodCodes" xsi:type="array">
+                <item name="icepay_bancontact" xsi:type="string">icepay_bancontact</item>
+                <item name="icepay_creditcard" xsi:type="string">icepay_creditcard</item>
+                <item name="icepay_eps" xsi:type="string">icepay_eps</item>
+                <item name="icepay_ideal" xsi:type="string">icepay_ideal</item>
+                <item name="icepay_paypal" xsi:type="string">icepay_paypal</item>
+                <item name="icepay_sofort" xsi:type="string">icepay_sofort</item>
+                <item name="icepay_onlineueberweisen" xsi:type="string">icepay_onlineueberweisen</item>
+            </argument>
+        </arguments>
+    </type>
+
     <type name="LokiCheckout\Icepay\Payment\Icon\IconResolver">
         <arguments>
             <argument name="iconMapping" xsi:type="array">

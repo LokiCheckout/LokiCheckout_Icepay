@@ -8,15 +8,19 @@ use LokiCheckout\Core\Step\FinalStep\RedirectContext;
 
 class RedirectResolver implements RedirectResolverInterface
 {
+    /**
+     * @param string[] $methodCodes
+     */
     public function __construct(
         private UrlFactory $urlFactory,
+        private array $methodCodes = [],
     ) {
     }
 
     public function resolve(RedirectContext $redirectContext): false|string
     {
         $paymentMethod = $redirectContext->getPaymentMethod();
-        if (false === $paymentMethod || false === str_starts_with($paymentMethod->getCode(), 'icepay_')) {
+        if (false === $paymentMethod || false === in_array($paymentMethod->getCode(), $this->methodCodes, true)) {
             return false;
         }
 

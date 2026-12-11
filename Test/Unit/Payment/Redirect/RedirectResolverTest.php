@@ -40,6 +40,11 @@ final class RedirectResolverTest extends TestCase
         $this->assertFalse($this->createInstance(false)->resolve($this->createRedirectContext('checkmo')));
     }
 
+    public function testResolveIgnoresUnknownIcepayPaymentMethods(): void
+    {
+        $this->assertFalse($this->createInstance(false)->resolve($this->createRedirectContext('icepay_foo')));
+    }
+
     public function testResolveIgnoresAMissingPaymentMethod(): void
     {
         $redirectContext = $this->createMock(RedirectContext::class);
@@ -70,6 +75,6 @@ final class RedirectResolverTest extends TestCase
         $urlFactory = $this->createMock(UrlFactory::class);
         $urlFactory->method('create')->willReturn($url);
 
-        return new RedirectResolver($urlFactory);
+        return new RedirectResolver($urlFactory, array_column(self::getIcepayMethodCodes(), 0));
     }
 }
