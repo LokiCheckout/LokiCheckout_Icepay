@@ -336,6 +336,7 @@ jobs:
             npm-
 
       - name: Wait for Magento front-end
+        shell: bash
         run: |
           echo "Waiting for Magento front-end at ${MAGENTO_BASE_URL}..."
           CURL_TLS_ARGS=()
