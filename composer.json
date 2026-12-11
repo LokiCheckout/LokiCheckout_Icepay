@@ -16,7 +16,9 @@
     "require-dev": {
         "loki-checkout/magento2-functional-tests": "@dev",
         "loki/magento2-functional-tests": "@dev",
+        "magento/module-checkout": "^100.4",
         "magento/module-payment": "^100.4",
+        "magento/module-sales": "^103.0",
         "phpunit/phpunit": "^10.5",
         "yireo/magento2-integration-test-helper": "~0.0"
     },
