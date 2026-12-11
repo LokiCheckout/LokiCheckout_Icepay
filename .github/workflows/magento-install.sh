@@ -92,10 +92,13 @@ else
   nohup php -S "${PHP_SERVER_HOST:-127.0.0.1}:8888" -t /tmp/magento/pub $GITHUB_WORKSPACE/.github/workflows/php-server-router.php >/tmp/php-server.log 2>&1 &
 fi
 
+CURL_TLS_ARGS=()
+test -f /tmp/magento-tls.crt && CURL_TLS_ARGS=(--cacert /tmp/magento-tls.crt)
+
 echo "Waiting for Magento front to become reachable on ${MAGENTO_BASE_URL}"
 result=0
 for i in {1..60}; do
-  if curl -k -s "${MAGENTO_BASE_URL}" >/dev/null 2>&1; then
+  if curl -s "${CURL_TLS_ARGS[@]}" "${MAGENTO_BASE_URL}" >/dev/null 2>&1; then
     echo " OK, available"; result=1; break;
   fi
   echo -n "."
