@@ -15,10 +15,6 @@ class IconResolver implements IconResolverInterface
     public function resolve(IconResolverContext $iconResolverContext): false|string
     {
         $paymentMethodCode = $iconResolverContext->getPaymentMethodCode();
-        if (!preg_match('/^icepay_(.*)$/', $paymentMethodCode)) {
-            return false;
-        }
-
         if (false === array_key_exists($paymentMethodCode, $this->iconMapping)) {
             return false;
         }
