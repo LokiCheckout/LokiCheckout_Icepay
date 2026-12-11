@@ -317,6 +317,7 @@ jobs:
         run: |
           mkdir -p /tmp/magento
           docker cp "$PHP_CONTAINER:/tmp/magento/." /tmp/magento/
+          docker cp "$PHP_CONTAINER:/tmp/magento-tls.crt" /tmp/magento-tls.crt 2>/dev/null || true
 
       - name: Compute npm cache key
         id: npm-cache-key
