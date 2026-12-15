@@ -41,6 +41,7 @@ if [ -n "${GITLAB_TOKEN:-}" ]; then
   composer config gitlab-domains gitlab.loki-extensions.com
   composer_auth '.["gitlab-token"]["gitlab.loki-extensions.com"] = env.GITLAB_TOKEN'
   composer config repositories.loki-extensions composer https://gitlab.loki-extensions.com/api/v4/group/loki-extensions/-/packages/composer/packages.json
+  composer config repositories.loki-extensions-dev composer https://gitlab.loki-extensions.com/api/v4/group/loki-extensions-dev/-/packages/composer/packages.json
   composer config repositories.loki-third-party composer https://gitlab.loki-extensions.com/api/v4/group/loki-third-party/-/packages/composer/packages.json
   composer config repositories.loki-checkout composer https://gitlab.loki-extensions.com/api/v4/group/loki-checkout/-/packages/composer/packages.json
   composer config repositories.loki-checkout-dev composer https://gitlab.loki-extensions.com/api/v4/group/loki-checkout-dev/-/packages/composer/packages.json

@@ -42,6 +42,8 @@ case "${MAGENTO_BASE_URL}" in
 esac
 
 cd /tmp/magento
+composer require --dev loki/magento2-setup-accelerator:@dev
+
 php -dmemory_limit=-1 bin/magento setup:install \
   --base-url="${MAGENTO_BASE_URL}" \
   --db-host="${MYSQL_HOST}" \

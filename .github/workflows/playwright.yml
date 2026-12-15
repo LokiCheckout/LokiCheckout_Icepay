@@ -1,4 +1,4 @@
-name: Playwright test
+name: Magento 2 Integration and Playwright Tests
 on:
   push:
     branches: [main, master]
@@ -15,20 +15,28 @@ permissions:
 
 jobs:
   has-playwright:
+    name: Detect integration and Playwright tests
     runs-on: ubuntu-latest
     outputs:
       runs: ${{ steps.check.outputs.runs }}
+      integration: ${{ steps.check.outputs.integration }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           sparse-checkout: |
             Test/Playwright
+            Test/Integration
             .github/workflows
 
-      - name: Check for Playwright tests
+      - name: Check for integration and Playwright tests
         id: check
         shell: bash
         run: |
+          if [ -d Test/Integration ]; then
+            echo 'integration=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'integration=false' >> "$GITHUB_OUTPUT"
+          fi
           runs='[]'
           for theme in luma hyva; do
             filter=$(bash .github/workflows/playwright-filter.sh "$theme")
@@ -37,6 +45,12 @@ jobs:
             fi
           done
           echo "runs=$runs" >> "$GITHUB_OUTPUT"
+
+  integration-tests:
+    needs: has-playwright
+    if: needs.has-playwright.outputs.integration == 'true'
+    uses: ./.github/workflows/integration-tests.yml
+    secrets: inherit
 
   playwright:
     needs: has-playwright
@@ -268,6 +282,7 @@ jobs:
           PLAYWRIGHT_THEME: ${{ matrix.theme }}
         run: |
           TEST_TOKEN=$(head -c 16 /dev/urandom | od -An -tx1 | tr -d " \n")
+          test "${#TEST_TOKEN}" -eq 32
           echo "::add-mask::$TEST_TOKEN"
           echo "TEST_TOKEN=$TEST_TOKEN" >> "$GITHUB_ENV"
           export TEST_TOKEN
@@ -317,15 +332,14 @@ jobs:
         run: |
           mkdir -p /tmp/magento
           docker cp "$PHP_CONTAINER:/tmp/magento/." /tmp/magento/
-          docker cp "$PHP_CONTAINER:/tmp/magento-tls.crt" /tmp/magento-tls.crt 2>/dev/null || true
+          docker cp "$PHP_CONTAINER:/tmp/magento-tls.crt" /tmp/magento-tls.crt
 
       - name: Compute npm cache key
         id: npm-cache-key
         working-directory: /tmp/magento/vendor/loki/magento2-functional-tests/Test/Playwright/
         run: |
-          LOCK_FILE=package-lock.json
-          test -f "$LOCK_FILE" || LOCK_FILE=package.json
-          echo "hash=$(sha256sum "$LOCK_FILE" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          checksum=$(sha256sum package-lock.json)
+          echo "hash=${checksum%% *}" >> "$GITHUB_OUTPUT"
 
       - name: Restore npm cache
         if: ${{ !env.ACT }}
@@ -340,10 +354,8 @@ jobs:
         shell: bash
         run: |
           echo "Waiting for Magento front-end at ${MAGENTO_BASE_URL}..."
-          CURL_TLS_ARGS=()
-          test -f /tmp/magento-tls.crt && CURL_TLS_ARGS=(--cacert /tmp/magento-tls.crt)
           for i in {1..60}; do
-            if curl -fsS "${CURL_TLS_ARGS[@]}" "${MAGENTO_BASE_URL}" >/dev/null; then
+            if curl -fsS --cacert /tmp/magento-tls.crt "${MAGENTO_BASE_URL}" >/dev/null; then
               echo "OK"; exit 0
             fi
             echo -n "."
@@ -355,11 +367,7 @@ jobs:
         working-directory: /tmp/magento/vendor/loki/magento2-functional-tests/Test/Playwright/
         run: |
           echo "Installing npm dependencies..."
-          if [ -f package-lock.json ]; then
-            npm ci --prefer-offline --ignore-scripts
-          else
-            npm install --prefer-offline --no-audit --no-fund --ignore-scripts
-          fi
+          npm ci --prefer-offline --ignore-scripts
           npx playwright install --only-shell chromium
 
       - name: Run Playwright tests
@@ -367,6 +375,7 @@ jobs:
         env:
           CI: "true"
           MAGENTO_ROOT: /tmp/magento
+          NODE_EXTRA_CA_CERTS: /tmp/magento-tls.crt
           INTEGRATION_DETAILS: ${{ secrets.INTEGRATION_DETAILS || '' }}
           TEST_TIMEOUT: ${{ vars.TEST_TIMEOUT || '60000' }}
           PLAYWRIGHT_RETRIES: ${{ vars.PLAYWRIGHT_RETRIES || '1' }}
