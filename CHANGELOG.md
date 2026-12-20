@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.0.7] - 20 December 2026
+### Fixed
+- Only the seven ICEPAY payment methods supported by this module (bancontact, creditcard, eps, ideal, onlineueberweisen, paypal, sofort) are redirected to ICEPAY; orders with any other `icepay_*` method code now follow the default checkout redirect instead of failing on missing ICEPAY data
+- ICEPAY payment method icons no longer carry an XML prolog or external DOCTYPE, so they render cleanly when inlined in the checkout
+
 ## [2.0.6] - 26 November 2026
 ### Fixed
 - Placing an order with any ICEPAY payment method now redirects the customer to ICEPAY, instead of failing with a TypeError for every order
